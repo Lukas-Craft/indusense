@@ -12,6 +12,8 @@ avec un registre des lots et un rapport d'ingestion vérifiable.
 | `datas/machine.sql` | `INSERT INTO maintenance` | `bronze.maintenance` | 115 |
 | une exécution | — | `bronze.ingestion_batch` | 1 par lot |
 
+**Explications détaillées (choix, transactions, RGPD, réponses aux questions du TP) :** [`docs/EXPLICATIONS.md`](docs/EXPLICATIONS.md)
+
 **Rapport du dernier lot :** [`artifacts/bronze/rapport_b6831d9b-….md`](artifacts/bronze/rapport_b6831d9b-de94-4744-ba75-53617cb4bd5e.md)
 — statut `SUCCEEDED`, 137 001 lignes, 0 erreur.
 
