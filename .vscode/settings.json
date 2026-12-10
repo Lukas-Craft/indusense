@@ -1,0 +1,7 @@
+{
+  // venv créé par run.cmd hors de OneDrive (UV_PROJECT_ENVIRONMENT)
+  "python.defaultInterpreterPath": "${env:LOCALAPPDATA}\\venvs\\indusense-bronze\\Scripts\\python.exe",
+  // fournit DATABASE_URL au notebook et aux scripts lancés depuis VS Code
+  "python.envFile": "${workspaceFolder}/.env",
+  "jupyter.notebookFileRoot": "${workspaceFolder}"
+}
