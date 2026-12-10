@@ -14,6 +14,8 @@ avec un registre des lots et un rapport d'ingestion vérifiable.
 
 **Explications détaillées (choix, transactions, RGPD, réponses aux questions du TP) :** [`docs/EXPLICATIONS.md`](docs/EXPLICATIONS.md)
 
+**Stratégie Silver et pipeline d'ingestion répétée (préparation, non implémenté) :** [`docs/STRATEGIE_SILVER.md`](docs/STRATEGIE_SILVER.md)
+
 **Rapport du dernier lot :** [`artifacts/bronze/rapport_b6831d9b-….md`](artifacts/bronze/rapport_b6831d9b-de94-4744-ba75-53617cb4bd5e.md)
 — statut `SUCCEEDED`, 137 001 lignes, 0 erreur.
 
@@ -74,4 +76,6 @@ exemples du notebook, du rapport et des journaux d'erreurs ; la pseudonymisation
 
 ## Points à valider avant Silver
 
-Listés en fin de rapport : échelle de `severity`, fuseau horaire des dates, association nom ↔ badge opérateur.
+Listés en fin de rapport et détaillés dans [`docs/STRATEGIE_SILVER.md`](docs/STRATEGIE_SILVER.md) : fuseau horaire,
+valeurs plafonnées, `related_incident_id` qui pointe vers une autre machine (24 cas sur 25), badges partagés,
+`pieces_produced` au-dessus de la capacité horaire.
