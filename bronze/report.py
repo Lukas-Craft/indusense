@@ -165,6 +165,8 @@ def build_report(batch_id: str | None = None) -> Path:
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     out = ARTIFACTS / f"rapport_{batch_id}.md"
     out.write_text("\n".join(lines), encoding="utf-8")
+    # nom fixe : le README pointe toujours vers le dernier rapport généré
+    (ARTIFACTS / "rapport_latest.md").write_text("\n".join(lines), encoding="utf-8")
     return out
 
 

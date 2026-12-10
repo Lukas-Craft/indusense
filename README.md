@@ -16,8 +16,8 @@ avec un registre des lots et un rapport d'ingestion vérifiable.
 
 **Stratégie Silver et pipeline d'ingestion répétée (préparation, non implémenté) :** [`docs/STRATEGIE_SILVER.md`](docs/STRATEGIE_SILVER.md)
 
-**Rapport du dernier lot :** [`artifacts/bronze/rapport_b6831d9b-….md`](artifacts/bronze/rapport_b6831d9b-de94-4744-ba75-53617cb4bd5e.md)
-— statut `SUCCEEDED`, 137 001 lignes, 0 erreur.
+**Rapport du dernier lot :** [`artifacts/bronze/rapport_latest.md`](artifacts/bronze/rapport_latest.md)
+(copie du dernier `rapport_<batch_id>.md` généré ; tous les rapports restent dans `artifacts/bronze/`).
 
 ## Contrat Bronze
 

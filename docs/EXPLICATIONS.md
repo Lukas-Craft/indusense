@@ -227,7 +227,7 @@ copie du CSV → lot `PARTIAL`, 2 erreurs journalisées, les 135 626 autres lign
 ## 10. Le rapport
 
 `python -m bronze.report [batch_id]` lit **la base** (pas les fichiers) pour le lot demandé et produit
-`artifacts/bronze/rapport_<batch_id>.md`, avec :
+`artifacts/bronze/rapport_<batch_id>.md`, recopié dans `rapport_latest.md` (lien fixe du README), avec :
 
 - par table : fichier, taille, encodage, SHA-256 du fichier, début / fin / durée, lignes lues / insérées / en erreur,
   répartition de la complétude, nombre de lignes partageant leur empreinte avec une autre ;
