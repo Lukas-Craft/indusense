@@ -43,7 +43,10 @@ tests/              pytest sans base
 
 ## Lancer
 
-Prérequis : Python ≥ 3.13, `uv`, Docker, `make`.
+**Windows, en un clic :** Docker Desktop démarré + `uv` installé, puis double-clic sur `run.cmd`
+(démarre PostgreSQL, lance les tests, la migration, l'ingestion et le rapport).
+
+Sinon, avec `make` (prérequis : Python ≥ 3.13, `uv`, Docker) :
 
 ```bash
 cp .env.example .env              # identifiants du Compose du formateur + DATABASE_URL
