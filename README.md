@@ -45,6 +45,8 @@ tests/              pytest sans base
 
 **Windows, en un clic :** Docker Desktop démarré + `uv` installé, puis double-clic sur `run.cmd`
 (démarre PostgreSQL, lance les tests, la migration, l'ingestion et le rapport).
+`stop.cmd` arrête et nettoie tout (conteneurs, base, images Docker, environnement Python, caches) après confirmation ;
+le code, `datas/`, `.env` et les rapports sont conservés.
 
 Sinon, avec `make` (prérequis : Python ≥ 3.13, `uv`, Docker) :
 
