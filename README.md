@@ -1,8 +1,20 @@
-# Indusense — ingestion Bronze (PostgreSQL, SQLAlchemy, Alembic)
+# Indusense — pipeline de données Bronze → Silver (PostgreSQL, SQLAlchemy, Alembic)
 
-TP de la formation « Concevoir et implémenter une solution d'IA » (Aelion) : charger les données brutes
-du cas Indusense (prédiction de pannes machines) dans le schéma PostgreSQL `bronze`, sans perte ni conversion,
-avec un registre des lots et un rapport d'ingestion vérifiable.
+TP de la formation « Concevoir et implémenter une solution d'IA » (Aelion), cas Indusense (prédiction de pannes
+machines). Un seul dépôt, qui s'enrichit d'un TP à l'autre ; chaque rendu est figé par un tag Git.
+
+| TP | Date | Contenu | Tag | Documentation |
+| --- | --- | --- | --- | --- |
+| 1 — Bronze | 10/12 | Données brutes dans `bronze`, sans perte ni conversion ; registre des lots, rapport | `tp1-bronze` | [`docs/EXPLICATIONS.md`](docs/EXPLICATIONS.md) |
+| 2 — Silver | 11/12 | Modèle **3FN** typé dans `silver`, lignage `batch_id` + `row_checksum`, journal des transformations, déduplication motivée, registre des absences | `tp2-silver` | [`docs/SILVER.md`](docs/SILVER.md) |
+
+Le Silver dérive d'un **lot Bronze choisi explicitement** et d'une **version de règles** (`silver-rules-v1`). Chaque
+ligne Silver remonte à sa ou ses lignes Bronze (lot, rang, empreinte), et chaque transformation, suppression,
+(non-)imputation et déduplication est tracée en base et dans `artifacts/silver/<silver_run_id>/`.
+
+**Rapport de la dernière construction Silver :** [`artifacts/silver/rapport_latest.md`](artifacts/silver/rapport_latest.md)
+
+## TP 1 — Bronze
 
 | Source | Structure | Table | Lignes |
 | --- | --- | --- | ---: |
@@ -14,7 +26,7 @@ avec un registre des lots et un rapport d'ingestion vérifiable.
 
 **Explications détaillées (choix, transactions, RGPD, réponses aux questions du TP) :** [`docs/EXPLICATIONS.md`](docs/EXPLICATIONS.md)
 
-**Stratégie Silver et pipeline d'ingestion répétée (préparation, non implémenté) :** [`docs/STRATEGIE_SILVER.md`](docs/STRATEGIE_SILVER.md)
+**Stratégie Silver et pipeline d'ingestion répétée (préparation du TP 2) :** [`docs/STRATEGIE_SILVER.md`](docs/STRATEGIE_SILVER.md)
 
 **Rapport du dernier lot :** [`artifacts/bronze/rapport_latest.md`](artifacts/bronze/rapport_latest.md)
 (copie du dernier `rapport_<batch_id>.md` généré ; tous les rapports restent dans `artifacts/bronze/`).
@@ -40,15 +52,19 @@ bronze/models.py    contrat de sources + modèles SQLAlchemy (5 tables)
 bronze/infer.py     règles de typage, checksum, complétude
 bronze/ingest.py    lecture CSV / INSERT SQL, ingestion par lots, mode --check
 bronze/report.py    rapport Markdown d'un lot chargé
-alembic/            migration 0001 : schéma bronze + tables
+silver/models.py    modèles SQLAlchemy du schéma silver (3FN + traçabilité)
+silver/rules.py     règles versionnées + fonctions de conversion pures
+silver/build.py     construction Silver depuis un lot, rapprochement, artefacts, mode --check
+alembic/            migrations 0001 (bronze) et 0002 (silver)
 notebooks/01_bronze.ipynb   cellules A→E (mêmes fonctions que le Makefile)
+notebooks/02_silver.ipynb   étapes A→H du Silver (mêmes fonctions que le Makefile)
 tests/              pytest sans base
 ```
 
 ## Lancer
 
 **Windows, en un clic :** Docker Desktop démarré + `uv` installé, puis double-clic sur `run.cmd`
-(démarre PostgreSQL, lance les tests, la migration, l'ingestion et le rapport).
+(démarre PostgreSQL, lance les tests, les migrations, l'ingestion, le rapport et la construction Silver).
 `stop.cmd` arrête et nettoie tout (conteneurs, base, images Docker, environnement Python, caches) après confirmation ;
 le code, `datas/`, `.env` et les rapports sont conservés.
 
@@ -63,6 +79,8 @@ make migrate                      # alembic upgrade head
 make bronze-check                 # lecture + contrôles, sans écriture
 make bronze                       # nouveau lot
 make report                       # artifacts/bronze/rapport_<batch_id>.md
+make silver-check batch=latest    # construction Silver calculée et contrôlée, sans écriture
+make silver-build batch=latest    # ou batch=<UUID> ; artifacts/silver/<silver_run_id>/
 make test
 ```
 
@@ -72,10 +90,19 @@ pgAdmin : <http://localhost:8080> (identifiants `GUI_EMAIL` / `GUI_PASSWORD` du 
 
 Le dossier `datas/` n'est **pas versionné** : `releves_incidents.csv` contient des noms et badges
 d'opérateurs. Ils sont conservés tels quels en Bronze (base locale) mais masqués (`***`) dans tous les
-exemples du notebook, du rapport et des journaux d'erreurs ; la pseudonymisation relève de Silver.
+exemples du notebook, du rapport et des journaux d'erreurs ; Silver ne les reprend pas (règle RGPD-01, minimisation).
 
-## Points à valider avant Silver
+## TP 2 — Silver
 
-Listés en fin de rapport et détaillés dans [`docs/STRATEGIE_SILVER.md`](docs/STRATEGIE_SILVER.md) : fuseau horaire,
-valeurs plafonnées, `related_incident_id` qui pointe vers une autre machine (24 cas sur 25), badges partagés,
-`pieces_produced` au-dessus de la capacité horaire.
+| Table `silver.*` | Rôle |
+| --- | --- |
+| `machine`, `telemetry`, `incident`, `maintenance` | Faits et référentiel typés, une ligne par objet |
+| `incident_type` (+ `incident_type_ref`) | Types d'un incident (multi-étiquettes, 1FN) |
+| `maintenance_type`, `shift` | Références issues de dépendances fonctionnelles vérifiées (3FN) |
+| `telemetry_source` | Lignes Bronze → observation (1 à 3 sources par observation) |
+| `build_run`, `transformation_log`, `transformation_event` | Construction, journal des règles, détail par cellule |
+| `dedup_decision`, `missing_value` | Décisions de déduplication motivées, registre des absences (aucune imputation) |
+
+Résultat sur le lot de référence : 135 626 lignes de télémétrie → 134 280 observations (1 340 groupes consolidés,
+1 346 lignes absorbées et toutes liées), 1 245 incidents, 115 maintenances, 15 machines ; rapprochement sans écart.
+Choix du modèle, règles et questions métier ouvertes : [`docs/SILVER.md`](docs/SILVER.md).

@@ -1,8 +1,8 @@
-﻿# Lance tout le TP : base, tests, migration, ingestion, rapport.
+﻿# Lance tout : base, tests, migrations, ingestion Bronze, rapport, construction Silver.
 # Prérequis : Docker Desktop démarré, uv (winget install astral-sh.uv).
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
-$env:UV_PROJECT_ENVIRONMENT = "$env:LOCALAPPDATA\venvs\indusense-bronze"  # .venv hors OneDrive
+$env:UV_PROJECT_ENVIRONMENT = "$env:LOCALAPPDATA\venvs\indusense"  # .venv hors OneDrive
 
 function Run { & $args[0] $args[1..($args.Count - 1)]; if ($LASTEXITCODE) { throw "Echec : $args" } }
 
@@ -25,6 +25,7 @@ Run uv run pytest -q
 Run uv run --env-file .env alembic upgrade head
 Run uv run --env-file .env python -m bronze.ingest
 Run uv run --env-file .env python -m bronze.report
+Run uv run --env-file .env python -m silver.build --bronze-batch latest
 
 Write-Host ""
-Write-Host "OK. Rapport dans artifacts\bronze\ ; pgAdmin : http://localhost:8080 (admin@example.org / guipassword, serveur db:5432, dbuser / dbpassword)"
+Write-Host "OK. Rapports dans artifacts\bronze\ et artifacts\silver\ ; pgAdmin : http://localhost:8080 (admin@example.org / guipassword, serveur db:5432, dbuser / dbpassword)"
