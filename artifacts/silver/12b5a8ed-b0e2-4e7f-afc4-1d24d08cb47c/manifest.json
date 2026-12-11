@@ -1,0 +1,36 @@
+{
+  "silver_run_id": "12b5a8ed-b0e2-4e7f-afc4-1d24d08cb47c",
+  "bronze_batch_id": "e3411ac8-0040-426d-98d9-adb2e1b9909e",
+  "bronze_status": "SUCCEEDED",
+  "accept_partial": false,
+  "rules_version": "silver-rules-v1",
+  "code_version": "cae8692",
+  "started_at": "2026-12-11T11:52:14.844588+00:00",
+  "status": "SUCCEEDED",
+  "ended_at": "2026-12-11T11:52:38.987814+00:00",
+  "reconciliation": {
+    "machine": {
+      "bronze": 15,
+      "silver": 15,
+      "sources_liees": 15
+    },
+    "telemetry": {
+      "bronze": 135626,
+      "silver": 134280,
+      "sources_liees": 135626,
+      "groupes_dedupliques": 1340,
+      "lignes_absorbees": 1346
+    },
+    "incident": {
+      "bronze": 1245,
+      "silver": 1245,
+      "sources_liees": 1245,
+      "types": 1260
+    },
+    "maintenance": {
+      "bronze": 115,
+      "silver": 115,
+      "sources_liees": 115
+    }
+  }
+}

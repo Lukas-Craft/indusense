@@ -1,8 +1,8 @@
-# Rapport Silver — construction 29e4f83d-72e6-4d46-a940-ba2edda67417
+# Rapport Silver — construction f54ee946-e3b6-46ed-87a2-d9457d626f5b
 
 - Lot Bronze : `e3411ac8-0040-426d-98d9-adb2e1b9909e` (statut SUCCEEDED)
-- Règles : `silver-rules-v1` · code : `36b211f` · statut : **SUCCEEDED**
-- Début / fin (UTC) : 2026-12-11T11:49:45.351354+00:00 → 2026-12-11T11:50:06.993837+00:00
+- Règles : `silver-rules-v1` · code : `cae8692` · statut : **SUCCEEDED**
+- Début / fin (UTC) : 2026-12-11T11:52:40.019391+00:00 → 2026-12-11T11:53:05.598628+00:00
 
 ## Bilan de rapprochement
 
