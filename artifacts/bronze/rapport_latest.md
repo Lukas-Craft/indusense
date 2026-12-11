@@ -1,8 +1,8 @@
-# Rapport d'ingestion Bronze — lot `5610c97e-7b66-436f-9dfa-18b5970b8920`
+# Rapport d'ingestion Bronze — lot `e3411ac8-0040-426d-98d9-adb2e1b9909e`
 
 - Statut : **SUCCEEDED**
-- Début / fin (UTC) : 2026-12-10 13:45:42 → 2026-12-10 13:46:23
-- Durée totale : 41,774 s
+- Début / fin (UTC) : 2026-12-11 11:48:59 → 2026-12-11 11:49:34
+- Durée totale : 34,604 s
 - Empreinte de ligne : SHA-256, convention `json-values-v1` (tableau JSON ordonné des seules valeurs source, `separators=(',', ':')`, UTF-8)
 - Typage : règles `rules-v1` (détail en fin de rapport) — **hypothèses**, aucune conversion des valeurs conservées
 - Absence : seuls `""` (CSV vide) et `NULL` SQL comptent comme absents ; `"NA"`, `"0"`, `"NULL"` restent des valeurs présentes
@@ -11,7 +11,7 @@
 
 - Source : `datas\telemetry.csv` (csv)
 - Taille : 8 323 471 octets ; encodage : US-ASCII (compatible UTF-8) ; SHA-256 fichier : `68ec8dd09b691e68…`
-- Début / fin : 2026-12-10T13:45:42 → 2026-12-10T13:46:22 UTC ; durée : 40,596 s
+- Début / fin : 2026-12-11T11:48:59 → 2026-12-11T11:49:33 UTC ; durée : 33,529 s
 - Lignes lues : 135 626 ; insérées : 135 626 ; en erreur : 0 ; champs source : 7
 - Complétude : 132 798 à 7/7 ; 2 809 à 6/7 ; 19 à 5/7
 - Lignes partageant leur empreinte avec une autre (copies potentielles, conservées) : 0
@@ -30,7 +30,7 @@
 
 - Source : `datas\releves_incidents.csv` (csv)
 - Taille : 137 869 octets ; encodage : UTF-8 ; SHA-256 fichier : `be7204b3320a39fa…`
-- Début / fin : 2026-12-10T13:46:22 → 2026-12-10T13:46:23 UTC ; durée : 0,586 s
+- Début / fin : 2026-12-11T11:49:33 → 2026-12-11T11:49:34 UTC ; durée : 0,539 s
 - Lignes lues : 1 245 ; insérées : 1 245 ; en erreur : 0 ; champs source : 18
 - Complétude : 1 245 à 18/18
 - Lignes partageant leur empreinte avec une autre (copies potentielles, conservées) : 0
@@ -60,7 +60,7 @@
 
 - Source : `datas\machine.sql` (INSERT INTO machine)
 - Taille : 22 947 octets ; encodage : UTF-8 ; SHA-256 fichier : `9eb877ae806515e8…`
-- Début / fin : 2026-12-10T13:46:23 → 2026-12-10T13:46:23 UTC ; durée : 0,134 s
+- Début / fin : 2026-12-11T11:49:34 → 2026-12-11T11:49:34 UTC ; durée : 0,128 s
 - Lignes lues : 15 ; insérées : 15 ; en erreur : 0 ; champs source : 8
 - Complétude : 15 à 8/8
 - Lignes partageant leur empreinte avec une autre (copies potentielles, conservées) : 0
@@ -80,7 +80,7 @@
 
 - Source : `datas\machine.sql` (INSERT INTO maintenance)
 - Taille : 22 947 octets ; encodage : UTF-8 ; SHA-256 fichier : `9eb877ae806515e8…`
-- Début / fin : 2026-12-10T13:46:23 → 2026-12-10T13:46:23 UTC ; durée : 0,115 s
+- Début / fin : 2026-12-11T11:49:34 → 2026-12-11T11:49:34 UTC ; durée : 0,105 s
 - Lignes lues : 115 ; insérées : 115 ; en erreur : 0 ; champs source : 9
 - Complétude : 25 à 9/9 ; 90 à 8/9
 - Lignes partageant leur empreinte avec une autre (copies potentielles, conservées) : 0
