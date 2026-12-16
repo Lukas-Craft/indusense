@@ -32,6 +32,11 @@ Run uv run --env-file .env python -m bronze.ingest
 Run uv run --env-file .env python -m bronze.report
 Run uv run --env-file .env python -m silver.build --bronze-batch latest
 Run uv run --env-file .env python -m gold.build
+# Le Gold reconstruit est-il la version figée par DVC (gold.parquet.dvc) ? dvc status -q : code 1 si différent
+uv run dvc status -q data/gold/gold.parquet.dvc
+if ($LASTEXITCODE) { $dvc = "DIFFERENT de la version DVC : verifier, puis make gold-version, commit du .dvc et tag gold-vN" }
+else { $dvc = "identique a la version DVC (gold.parquet.dvc)" }
 
 Write-Host ""
+Write-Host "Gold : $dvc"
 Write-Host "OK. Rapports dans artifacts\bronze\, artifacts\silver\ et artifacts\gold\ ; pgAdmin : http://localhost:8080 (admin@example.org / guipassword, serveur db:5432, dbuser / dbpassword)"
