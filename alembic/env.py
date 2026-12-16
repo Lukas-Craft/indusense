@@ -6,6 +6,7 @@ from sqlalchemy import create_engine, pool
 from alembic import context
 from bronze.models import Base  # importe aussi les 5 modèles Bronze
 import silver.models  # noqa: F401  ajoute les tables Silver au même Base.metadata
+import gold.models  # noqa: F401  idem pour le Gold
 
 config = context.config
 if config.config_file_name is not None:
@@ -14,11 +15,11 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 
-SCHEMAS = {"bronze", "silver"}
+SCHEMAS = {"bronze", "silver", "gold"}
 
 
 def include_name(name, type_, parent_names):
-    """Limite l'autogénération aux tables attendues des schémas bronze et silver (n'en supprime jamais d'autres)."""
+    """Limite l'autogénération aux tables attendues des schémas bronze, silver et gold (n'en supprime jamais d'autres)."""
     if type_ == "schema":
         return name in (None, *SCHEMAS)
     if type_ == "table":

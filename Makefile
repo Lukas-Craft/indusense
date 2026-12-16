@@ -1,10 +1,10 @@
 COMPOSE = docker compose -f .docker/docker-compose.yml --env-file .env
 RUN = uv run --env-file .env
 
-.PHONY: help install db-up db-down db-status migration migrate bronze bronze-check report silver-check silver-build notebook test
+.PHONY: help install db-up db-down db-status migration migrate bronze bronze-check report silver-check silver-build gold-check gold-build notebook test
 
 help:
-	@echo 'install | db-up | db-down | db-status | migration m="..." | migrate | bronze | bronze-check | report | silver-check batch=<UUID|latest> | silver-build batch=<UUID|latest> | notebook | test'
+	@echo 'install | db-up | db-down | db-status | migration m="..." | migrate | bronze | bronze-check | report | silver-check batch=<UUID|latest> | silver-build batch=<UUID|latest> | gold-check | gold-build | notebook | test'
 
 install:
 	uv sync
@@ -46,6 +46,13 @@ silver-check:
 silver-build:
 	@test -n "$(batch)" || (echo 'Usage: make silver-build batch=<UUID|latest>'; exit 1)
 	$(RUN) python -m silver.build --bronze-batch "$(batch)"
+
+# Gold : lit le dernier Silver SUCCEEDED ; contrôles anti-fuite bloquants
+gold-check:
+	$(RUN) python -m gold.build --check
+
+gold-build:
+	$(RUN) python -m gold.build
 
 notebook:
 	$(RUN) jupyter lab

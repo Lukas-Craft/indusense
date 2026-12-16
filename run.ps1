@@ -1,4 +1,4 @@
-﻿# Lance tout : base, tests, migrations, ingestion Bronze, rapport, construction Silver.
+﻿# Lance tout : base, tests, migrations, ingestion Bronze, rapport, construction Silver puis Gold.
 # Prérequis : Docker Desktop démarré, uv (winget install astral-sh.uv). Python 3.13 est installé par uv si absent.
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
@@ -31,6 +31,7 @@ Run uv run --env-file .env alembic upgrade head
 Run uv run --env-file .env python -m bronze.ingest
 Run uv run --env-file .env python -m bronze.report
 Run uv run --env-file .env python -m silver.build --bronze-batch latest
+Run uv run --env-file .env python -m gold.build
 
 Write-Host ""
-Write-Host "OK. Rapports dans artifacts\bronze\ et artifacts\silver\ ; pgAdmin : http://localhost:8080 (admin@example.org / guipassword, serveur db:5432, dbuser / dbpassword)"
+Write-Host "OK. Rapports dans artifacts\bronze\, artifacts\silver\ et artifacts\gold\ ; pgAdmin : http://localhost:8080 (admin@example.org / guipassword, serveur db:5432, dbuser / dbpassword)"

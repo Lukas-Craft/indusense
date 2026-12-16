@@ -1,4 +1,4 @@
-# Indusense — pipeline de données Bronze → Silver (PostgreSQL, SQLAlchemy, Alembic)
+# Indusense — pipeline de données Bronze → Silver → Gold (PostgreSQL, SQLAlchemy, Alembic)
 
 TP de la formation « Concevoir et implémenter une solution d'IA » (Aelion), cas Indusense (prédiction de pannes
 machines). Un seul dépôt, qui s'enrichit d'un TP à l'autre ; chaque rendu est figé par un tag Git.
@@ -7,12 +7,14 @@ machines). Un seul dépôt, qui s'enrichit d'un TP à l'autre ; chaque rendu est
 | --- | --- | --- | --- | --- |
 | 1 — Bronze | 10/12 | Données brutes dans `bronze`, sans perte ni conversion ; registre des lots, rapport | `tp1-bronze` | [`docs/EXPLICATIONS.md`](docs/EXPLICATIONS.md) |
 | 2 — Silver | 11/12 | Modèle **3FN** typé dans `silver`, lignage `batch_id` + `row_checksum`, journal des transformations, déduplication motivée, registre des absences | `tp2-silver` | [`docs/SILVER.md`](docs/SILVER.md) |
+| 3 — Gold | 16/12 | Jeu d'apprentissage `gold` : une ligne par machine et par heure, features « as of t », label « panne dans 24 h » avec statuts (non mûr, censure…), découpage chronologique purgé, contrôles anti-fuite bloquants | `tp3-gold` | [`docs/GOLD.md`](docs/GOLD.md) |
 
 Le Silver dérive d'un **lot Bronze choisi explicitement** et d'une **version de règles** (`silver-rules-v1`). Chaque
 ligne Silver remonte à sa ou ses lignes Bronze (lot, rang, empreinte), et chaque transformation, suppression,
 (non-)imputation et déduplication est tracée en base et dans `artifacts/silver/<silver_run_id>/`.
 
 **Rapport de la dernière construction Silver :** [`artifacts/silver/rapport_latest.md`](artifacts/silver/rapport_latest.md)
+· **Gold :** [`artifacts/gold/rapport_latest.md`](artifacts/gold/rapport_latest.md)
 
 ## TP 1 — Bronze
 
@@ -55,16 +57,21 @@ bronze/report.py    rapport Markdown d'un lot chargé
 silver/models.py    modèles SQLAlchemy du schéma silver (3FN + traçabilité)
 silver/rules.py     règles versionnées + fonctions de conversion pures
 silver/build.py     construction Silver depuis un lot, rapprochement, artefacts, mode --check
-alembic/            migrations 0001 (bronze) et 0002 (silver)
+gold/rules.py       contrat Gold versionné : features « as of t », labels, découpage (fonctions pures)
+gold/models.py      schéma gold : build_run, observation, split_assignment
+gold/build.py       construction Gold depuis le dernier Silver, contrôles anti-fuite, artefacts, snapshot
+gold/baseline.py    pipelines ajustés sur le train, comparés sur la validation (test gelé)
+alembic/            migrations 0001 (bronze), 0002 (silver) et 0003 (gold)
 notebooks/01_bronze.ipynb   cellules A→E (mêmes fonctions que le Makefile)
 notebooks/02_silver.ipynb   étapes A→H du Silver (mêmes fonctions que le Makefile)
+notebooks/03_gold.ipynb     étapes A→H du Gold (mêmes fonctions que le Makefile)
 tests/              pytest sans base
 ```
 
 ## Lancer
 
 **Windows, en un clic :** Docker Desktop démarré + `uv` installé, puis double-clic sur `run.cmd`
-(démarre PostgreSQL, lance les tests, les migrations, l'ingestion, le rapport et la construction Silver).
+(démarre PostgreSQL, lance les tests, les migrations, l'ingestion, le rapport et les constructions Silver et Gold).
 `stop.cmd` arrête et nettoie tout (conteneurs, base, images Docker, environnement Python, caches) après confirmation ;
 le code, `datas/`, `.env` et les rapports sont conservés.
 
@@ -81,6 +88,8 @@ make bronze                       # nouveau lot
 make report                       # artifacts/bronze/rapport_<batch_id>.md
 make silver-check batch=latest    # construction Silver calculée et contrôlée, sans écriture
 make silver-build batch=latest    # ou batch=<UUID> ; artifacts/silver/<silver_run_id>/
+make gold-check                   # Gold calculé et contrôlé (anti-fuite), sans écriture
+make gold-build                   # gold.* ; artifacts/gold/<gold_run_id>/ ; snapshot data/gold/ (hors Git)
 make test
 ```
 
@@ -106,3 +115,17 @@ exemples du notebook, du rapport et des journaux d'erreurs ; Silver ne les repre
 Résultat sur le lot de référence : 135 626 lignes de télémétrie → 134 280 observations (1 340 groupes consolidés,
 1 346 lignes absorbées et toutes liées), 1 245 incidents, 115 maintenances, 15 machines ; rapprochement sans écart.
 Choix du modèle, règles et questions métier ouvertes : [`docs/SILVER.md`](docs/SILVER.md).
+
+## TP 3 — Gold
+
+| Table `gold.*` | Rôle |
+| --- | --- |
+| `observation` | Une ligne par (machine, heure t) : 33 features calculées sur `[t-W, t)`, label « panne confirmée dans `(t, t+24 h]` », statut du label |
+| `split_assignment` | Partition de chaque ligne (`split-v1`) : train / validation / test / purge |
+| `build_run` | Construction : Silver lu, configuration, comptes, contrôles anti-fuite |
+
+Cible : les 25 maintenances correctives (`changement_suite_panne`). Les incidents servent de features. 134 280 lignes,
+dont 442 positives (25 pannes distinctes : 16 en train, 3 en validation, 6 en test). Les lignes non mûres,
+censurées ou en cours de panne sont gardées avec leur statut, jamais forcées à 0. Aucun paramètre appris dans le Gold :
+imputation, encodeur et scaler sont ajustés sur le train (`gold/baseline.py`, pas de SMOTE).
+Choix, contrôles et questions métier : [`docs/GOLD.md`](docs/GOLD.md).

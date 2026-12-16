@@ -7,3 +7,5 @@ __pycache__/
 # Données du formateur (contiennent des noms et badges opérateurs) : jamais versionnées
 datas/
 artifacts/bronze/errors_*.jsonl
+# Snapshots Gold (volumineux) : empreinte SHA-256 dans artifacts/gold/<run>/manifest.json
+data/
