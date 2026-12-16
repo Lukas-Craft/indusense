@@ -1,0 +1,5 @@
+outs:
+- md5: ca7d2f571be735a73f00dd3c4b057ce2
+  size: 14012500
+  hash: md5
+  path: gold.parquet

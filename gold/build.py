@@ -26,7 +26,7 @@ from gold import rules as r
 from silver.build import git_version
 
 ARTIFACTS = Path("artifacts/gold")
-SNAPSHOTS = Path("data/gold")  # volumineux : hors Git, empreinte SHA-256 dans le manifeste
+SNAPSHOT = Path("data/gold/gold.parquet")  # chemin fixe, versionné par DVC (gold.parquet.dvc dans Git)
 
 
 class BuildError(RuntimeError):
@@ -127,9 +127,7 @@ def publish(conn: Connection, run_id: UUID, gold: pd.DataFrame, part: pd.Series)
 def write_artifacts(run_id: UUID, manifest: dict, res: dict) -> Path:
     out = ARTIFACTS / str(run_id)
     out.mkdir(parents=True, exist_ok=True)
-    SNAPSHOTS.mkdir(parents=True, exist_ok=True)
-    snap = SNAPSHOTS / f"gold_{run_id}.csv"
-    res["gold"].assign(partition=res["partition"]).to_csv(snap, index=False)
+    snap = write_snapshot(res["gold"].assign(partition=res["partition"]))
     manifest["snapshot"] = {"path": str(snap), "sha256": hashlib.sha256(snap.read_bytes()).hexdigest(),
                             "rows": len(res["gold"])}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False, default=str), "utf-8")
@@ -139,6 +137,18 @@ def write_artifacts(run_id: UUID, manifest: dict, res: dict) -> Path:
     (out / "rapport.md").write_text(md, "utf-8")
     (ARTIFACTS / "rapport_latest.md").write_text(md, "utf-8")
     return out
+
+
+def write_snapshot(df: pd.DataFrame, path: Path = SNAPSHOT) -> Path:
+    """Parquet typé, ordre stable (même Silver + même code = mêmes octets), relu avant d'être déclaré écrit."""
+    df = df.sort_values(["machine_code", "prediction_at"]).reset_index(drop=True)
+    df = df.astype({c: "string" for c in ["machine_code", "label_status", "partition", *r.CAT_FEATURES]})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(path, engine="pyarrow", index=False)
+    back = pd.read_parquet(path, engine="pyarrow")
+    if back.shape != df.shape or back.dtypes.to_dict() != df.dtypes.to_dict():
+        raise BuildError(f"snapshot Parquet relu différent : {path}")
+    return path
 
 
 def report_md(manifest: dict, res: dict) -> str:

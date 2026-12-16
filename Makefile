@@ -1,10 +1,10 @@
 COMPOSE = docker compose -f .docker/docker-compose.yml --env-file .env
 RUN = uv run --env-file .env
 
-.PHONY: help install db-up db-down db-status migration migrate bronze bronze-check report silver-check silver-build gold-check gold-build notebook test
+.PHONY: help install db-up db-down db-status migration migrate bronze bronze-check report silver-check silver-build gold-check gold-build gold-version notebook test
 
 help:
-	@echo 'install | db-up | db-down | db-status | migration m="..." | migrate | bronze | bronze-check | report | silver-check batch=<UUID|latest> | silver-build batch=<UUID|latest> | gold-check | gold-build | notebook | test'
+	@echo 'install | db-up | db-down | db-status | migration m="..." | migrate | bronze | bronze-check | report | silver-check batch=<UUID|latest> | silver-build batch=<UUID|latest> | gold-check | gold-build | gold-version | notebook | test'
 
 install:
 	uv sync
@@ -53,6 +53,11 @@ gold-check:
 
 gold-build:
 	$(RUN) python -m gold.build
+
+# Fige data/gold/gold.parquet : cache DVC + réserve locale ; ensuite git commit du .dvc et git tag gold-vN
+gold-version:
+	uv run dvc add data/gold/gold.parquet
+	uv run dvc push
 
 notebook:
 	$(RUN) jupyter lab

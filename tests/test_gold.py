@@ -102,3 +102,14 @@ def test_decoupage_chronologique_avec_purge():
 
 def test_aucune_cle_ni_label_parmi_les_features():
     assert not set(r.NOT_FEATURES) & set(r.NUM_FEATURES + r.CAT_FEATURES)
+
+
+def test_snapshot_parquet_type_ordre_stable_et_relu(tmp_path):
+    from gold.build import write_snapshot
+    df = pd.DataFrame({"machine_code": ["M2", "M1"], "prediction_at": [T0, T0], "label_status": ["negatif", "non_mur"],
+                       "partition": ["train", "test"], "model": ["X", "Y"], "criticality": ["LOW", "HIGH"],
+                       "label": pd.array([0, pd.NA], dtype="Int64"), "temperature_c_mean_6h": [50.0, None]})
+    a, b = write_snapshot(df, tmp_path / "a.parquet"), write_snapshot(df[::-1], tmp_path / "b.parquet")
+    assert a.read_bytes() == b.read_bytes()  # même contenu, même ordre d'entrée ou non : mêmes octets
+    back = pd.read_parquet(a)
+    assert list(back.machine_code) == ["M1", "M2"] and back.label.dtype == "Int64" and pd.isna(back.label[0])

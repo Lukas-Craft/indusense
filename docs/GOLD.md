@@ -146,13 +146,40 @@ Tests sans base : `tests/test_gold.py` (fenêtres « as of t », statuts autour 
 ```bash
 make migrate      # 0003 : schéma gold
 make gold-check   # calcule et contrôle, n'écrit rien
-make gold-build   # publie gold.*, artifacts/gold/<gold_run_id>/, snapshot data/gold/gold_<run>.csv
+make gold-build   # publie gold.*, artifacts/gold/<gold_run_id>/, snapshot data/gold/gold.parquet
+make gold-version # dvc add + dvc push du Parquet ; puis git commit du .dvc et git tag gold-vN
 ```
 
 - Le Gold lit le dernier `silver.build_run` `SUCCEEDED`. Son `silver_run_id` est inscrit dans `gold.build_run` et
   dans le manifeste.
-- Le snapshot CSV complet est hors Git (`data/`) : son SHA-256 est dans `manifest.json`. Deux constructions sur le même
-  Silver donnent la même empreinte.
+- Le snapshot est un **Parquet typé** à chemin fixe, `data/gold/gold.parquet` (14 Mo, 134 280 lignes, colonne
+  `partition` incluse), trié par `(machine_code, prediction_at)` et relu avant d'être déclaré écrit. Deux
+  constructions sur le même Silver donnent **les mêmes octets** (SHA-256 dans `manifest.json`).
+
+### Versionner le Gold avec DVC
+
+| Élément | Suivi par |
+| --- | --- |
+| `data/gold/gold.parquet` | **DVC** : cache `.dvc/cache` + réserve locale `../dvc_store_indusense/` (hors dépôt) |
+| `data/gold/gold.parquet.dvc` (empreinte md5) | **Git** : un commit + un tag `gold-vN` par version figée |
+| `.dvc/config.local` (chemin de la réserve, propre à la machine) | ignoré par Git |
+
+| Version | Commit Git | Contenu |
+| --- | --- | --- |
+| `gold-v1` | TP 3 | `gold-rules-v1`, `split-v1`, Silver `silver-rules-v1` sur le lot de référence |
+
+Figer une nouvelle version, seulement si le Gold a changé (`uv run dvc status` l'indique) :
+
+```bash
+make gold-build && make gold-version
+git add data/gold/gold.parquet.dvc && git commit -m "Gold vN : <raison>" && git tag gold-vN
+```
+
+Revenir à une version : `git switch --detach gold-v1` puis `uv run dvc checkout` (ou `uv run dvc pull` si le cache a
+été vidé ; supprimer d'abord le Parquet présent). L'empreinte prouve l'**identité** du contenu, pas sa justesse : la
+justesse se lit dans le manifeste, le rapport et la revue des fuites de la construction. Pas de SMOTE ni de scaler dans
+ce fichier : il doit permettre de refaire un découpage honnête. Réserve sur le même disque : démonstration, pas une
+sauvegarde.
 - Artefacts : `manifest.json`, `rapport.md`, `label_registry.csv`, `leak_checks.csv` ;
   `artifacts/gold/rapport_latest.md` contient la dernière construction.
 

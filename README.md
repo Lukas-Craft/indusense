@@ -59,7 +59,7 @@ silver/rules.py     règles versionnées + fonctions de conversion pures
 silver/build.py     construction Silver depuis un lot, rapprochement, artefacts, mode --check
 gold/rules.py       contrat Gold versionné : features « as of t », labels, découpage (fonctions pures)
 gold/models.py      schéma gold : build_run, observation, split_assignment
-gold/build.py       construction Gold depuis le dernier Silver, contrôles anti-fuite, artefacts, snapshot
+gold/build.py       construction Gold depuis le dernier Silver, contrôles anti-fuite, artefacts, snapshot Parquet
 gold/baseline.py    pipelines ajustés sur le train, comparés sur la validation (test gelé)
 alembic/            migrations 0001 (bronze), 0002 (silver) et 0003 (gold)
 notebooks/01_bronze.ipynb   cellules A→E (mêmes fonctions que le Makefile)
@@ -89,7 +89,8 @@ make report                       # artifacts/bronze/rapport_<batch_id>.md
 make silver-check batch=latest    # construction Silver calculée et contrôlée, sans écriture
 make silver-build batch=latest    # ou batch=<UUID> ; artifacts/silver/<silver_run_id>/
 make gold-check                   # Gold calculé et contrôlé (anti-fuite), sans écriture
-make gold-build                   # gold.* ; artifacts/gold/<gold_run_id>/ ; snapshot data/gold/ (hors Git)
+make gold-build                   # gold.* ; artifacts/gold/<gold_run_id>/ ; data/gold/gold.parquet
+make gold-version                 # dvc add + dvc push du Parquet, puis commit du .dvc et tag gold-vN
 make test
 ```
 
@@ -128,4 +129,6 @@ Cible : les 25 maintenances correctives (`changement_suite_panne`). Les incident
 dont 442 positives (25 pannes distinctes : 16 en train, 3 en validation, 6 en test). Les lignes non mûres,
 censurées ou en cours de panne sont gardées avec leur statut, jamais forcées à 0. Aucun paramètre appris dans le Gold :
 imputation, encodeur et scaler sont ajustés sur le train (`gold/baseline.py`, pas de SMOTE).
-Choix, contrôles et questions métier : [`docs/GOLD.md`](docs/GOLD.md).
+Le snapshot `data/gold/gold.parquet` est versionné par **DVC** (tag `gold-v1`) : Git garde le pointeur
+`gold.parquet.dvc`, DVC garde les octets (cache + réserve `../dvc_store_indusense/`).
+Choix, contrôles, versioning et questions métier : [`docs/GOLD.md`](docs/GOLD.md).
