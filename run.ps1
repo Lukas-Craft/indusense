@@ -1,7 +1,12 @@
 ﻿# Lance tout : base, tests, migrations, ingestion Bronze, rapport, construction Silver.
-# Prérequis : Docker Desktop démarré, uv (winget install astral-sh.uv).
+# Prérequis : Docker Desktop démarré, uv (winget install astral-sh.uv). Python 3.13 est installé par uv si absent.
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
+# Prérequis : messages clairs plutôt qu'une erreur PowerShell (Python, lui, est fourni par uv : voir .python-version)
+if (-not (Get-Command uv -ErrorAction SilentlyContinue)) { throw "uv introuvable : winget install astral-sh.uv, puis rouvrir le terminal" }
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw "Docker introuvable : installer Docker Desktop" }
+cmd /c "docker info >nul 2>&1"  # via cmd : sous Windows PowerShell, rediriger stderr avec Stop lèverait une erreur
+if ($LASTEXITCODE) { throw "Docker Desktop n'est pas demarre : le lancer puis relancer run.cmd" }
 $env:UV_PROJECT_ENVIRONMENT = "$env:LOCALAPPDATA\venvs\indusense"  # .venv hors OneDrive
 
 function Run { & $args[0] $args[1..($args.Count - 1)]; if ($LASTEXITCODE) { throw "Echec : $args" } }
